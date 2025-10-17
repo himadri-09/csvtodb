@@ -1,0 +1,78 @@
+I have a CSV file with the following headers and sample data:
+```csv
+--- CSV 1 ---
+Sales_Order #,Date,Day,Month,Year,Customer_Age,Age_Group,Customer_Gender,Country,State,Product_Category,Sub_Category,Product_Description,Order_Quantity, Unit_Cost , Unit_Price , Profit , Cost ,Revenue
+000261695,12/1/21,1,December,2021,39,Adults (35-64),F,United States,California,Bikes,Mountain Bikes,Mountain-200 Black, 46,4,$1,252.00 ,$2,295.00 ,$4,172.00 ,$5,008.00 ,$9,180.00 
+000261695,12/1/21,1,December,2021,44,Adults (35-64),M,United Kingdom,England,Bikes,Mountain Bikes,Mountain-200 Silver, 42,1,$1,266.00 ,$2,320.00 ,$1,054.00 ,$1,266.00 ,$2,320.00 
+000261697,12/2/21,2,December,2021,37,Adults (35-64),M, United States,California,Bikes,Mountain Bikes,Mountain-400-W Silver, 46,2,$420.00 ,$769.00 ,$698.00 ,$840.00 ,$1,538.00 
+000261698,12/2/21,2,December,2021,31,Young Adults (25-34),F,Australia,New South Wales,Bikes,Mountain Bikes,Mountain-400-W Silver, 42,1,$420.00 ,$769.00 ,$349.00 ,$420.00 ,$769.00 
+```
+Please provide me with:
+## 1. SQL Table Creation Script named 124_db.sql file
+- Table name should be: `products` (or whatever table name I specify)
+- Add `primary_key_id SERIAL PRIMARY KEY` as the first column
+- Keep all column names EXACTLY as they appear in the CSV headers (case-sensitive, use double quotes) like  (primary_key_id SERIAL PRIMARY KEY,
+    "COLUMN1" INTEGER NOT NULL,)
+- Analyze the sample data to determine appropriate data types for each column
+- Add NOT NULL constraints for fields that should be required (look at sample data to identify which fields can be empty)
+- Include proper data types:
+  - Use INTEGER for whole numbers
+  - Use NUMERIC(precision, scale) for decimal numbers
+  - Use TIMESTAMP or DATE for date fields
+  - Use VARCHAR with appropriate length for text fields
+## 2. RLS (Row Level Security) Policies
+- Enable RLS on the table
+- Create policy for public INSERT access (for data import)
+- Create policy for public SELECT access (for reading data)
+## 3. Performance Indexes
+- Create indexes on columns that will likely be used in:
+  - WHERE clauses (filtering)
+  - JOIN operations
+  - ORDER BY clauses (sorting)
+  - GROUP BY clauses (aggregation)
+- Based on the sample data, suggest which columns should be indexed
+## 4. JavaScript Data Cleaning Code named as csvtodb.js
+Using Node.js with PapaParse and Supabase client, provide code that:
+- Reads CSV data from a URL
+- Cleans the data based on the schema you created:
+  - Drop rows with missing required fields
+  - Drop rows with data type mismatches
+  - Parse dates to the correct format
+  - Trim whitespace from strings
+  - Handle any optional fields (can be null)
+- Shows detailed statistics (total rows, valid rows, dropped rows with reasons)
+- Inserts cleaned data into Supabase table
+The code structure should follow this pattern:
+```javascript
+const { createClient } = require('@supabase/supabase-js');
+const https = require('https');
+const Papa = require('papaparse');
+// Supabase configuration
+const supabaseUrl = 'VITE_SUPABASE_URL';
+const supabaseKey = 'VITE_SUPABASE_PUBLISHABLE_KEY';
+const supabase = createClient(supabaseUrl, supabaseKey);
+// CSV files to process
+const csvFiles = [
+  {
+    url: 'VITE_CSV_URL',
+    tableName: 'SALES_DATA',
+  }
+];
+// Your cleaning and processing code here...
+```
+## Important Requirements:
+1. Column names in SQL must match CSV headers exactly (case-sensitive)
+2. The cleaning code should be based on actual data patterns in the sample
+3. Don't add unnecessary cleaning (like currency symbol removal) if not present in sample data
+4. Don't add business logic validation (like range checks) unless specifically needed
+5. Keep it simple - only drop rows for: missing required fields or data type mismatches
+
+## Return the response in this EXACT XML format (only want these two files):
+          <codefiles>
+            <file path="supabase/migrations/124_db.sql">
+            //migrations file content
+            </file>
+            <file path="src/lib/csvtodb.js">
+            //Cleaning and push to supabase logic
+            </file>
+          </codefiles>
